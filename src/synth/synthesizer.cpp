@@ -29,6 +29,21 @@ Options:
     -h, --help                 Show this screen
     --version                  Show the version of the project
 
+Instrument configuration (one line per channel):
+    <channel> <instrument> KEY=VALUE; KEY=VALUE;
+    InstrumentDumb: N (default 40), ADSR_A, ADSR_D, ADSR_S, ADSR_R
+    Seno:           N (default 256), ADSR_A, ADSR_D, ADSR_S, ADSR_R
+    FM:             N1, N2 (frequency ratios; default 1), I (semitones),
+                    optional I2 (final index, semitones), I_T (transition, seconds),
+                    ADSR_A, ADSR_D, ADSR_S, ADSR_R
+
+Effect configuration (one line per effect number, use with -e):
+    <number> <effect> KEY=VALUE; KEY=VALUE;
+    Tremolo: A (depth, recommended 0..1; default 0.5), fm (Hz; default 10)
+    Vibrato: I (pitch excursion, semitones; default 1), fm (Hz; default 10)
+
+ADSR parameters use seconds for A, D and R, and a linear 0..1 level for S.
+
 Arguments:
     instruments-file           Text file with the definition of the instruments
     score-file                 Text file with the score to be played

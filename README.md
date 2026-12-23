@@ -18,6 +18,16 @@ El objetivo compila e instala `synth` y genera los WAV ADSR, trémolo, vibrato, 
 
 La forma general del sintetizador es `synth [opciones] <instrumentos> <score> <salida.wav>`. Para cargar efectos se añade `-e <fichero_de_efectos>`. El objetivo `make examples` aplica esta forma a todos los ejemplos y deja Toy Story con ganancia `TOYSTORY_GAIN=0.23`.
 
+La ayuda de `synth --help` documenta las opciones de línea de comandos y las claves admitidas en las configuraciones de instrumentos y efectos. Esto permite consultar parámetros como la tabla de `Seno`, los ratios e índices FM, ADSR y frecuencia/profundidad de los efectos al reproducir los ejemplos.
+
+Para probar `synth` directamente después de compilar:
+
+```sh
+SYNTH="$HOME/PAV/bin/synth"
+"$SYNTH" --help
+"$SYNTH" --gain 0.23 work/music/toystory.orc samples/ToyStory_A_Friend_in_me.sco work/music/toystory.wav
+```
+
 ## 1. Envolvente ADSR
 
 La envolvente multiplica cada muestra del oscilador por un nivel entre 0 y 1. El ataque (A) sube desde cero; la caída (D) baja hasta el mantenimiento (S); al soltar la tecla, la liberación (R) lleva el nivel a cero. Las figuras muestran los cuatro casos pedidos:

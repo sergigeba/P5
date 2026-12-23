@@ -16,6 +16,8 @@ make examples
 
 El objetivo compila e instala `synth` y genera los WAV ADSR, trémolo, vibrato, clarinete FM, campana FM y Toy Story en sus carpetas `work/`. Los scores de esta memoria usan 120 ticks por negra y 120 negras por minuto, salvo que se indique lo contrario.
 
+La forma general del sintetizador es `synth [opciones] <instrumentos> <score> <salida.wav>`. Para cargar efectos se añade `-e <fichero_de_efectos>`. El objetivo `make examples` aplica esta forma a todos los ejemplos y deja Toy Story con ganancia `TOYSTORY_GAIN=0.23`.
+
 ## 1. Envolvente ADSR
 
 La envolvente multiplica cada muestra del oscilador por un nivel entre 0 y 1. El ataque (A) sube desde cero; la caída (D) baja hasta el mantenimiento (S); al soltar la tecla, la liberación (R) lleva el nivel a cero. Las figuras muestran los cuatro casos pedidos:
@@ -34,12 +36,6 @@ Parámetros reproducibles (segundos para A/D/R y amplitud lineal para S):
 En `EnvelopeADSR`, A, D y R se convierten a muestras con la frecuencia de muestreo. El nivel S se limita a `[0,1]`. Las fases cortas se representan con al menos dos muestras para evitar divisiones por cero. En los dos ejemplos percusivos se usa el mismo timbre y solo cambia el instante del evento de soltar la nota.
 
 Las partituras para oír esos cuatro casos (el percusivo se presenta con dos duraciones de pulsación) son los ficheros `work/adsr/*.sco`; `make examples` genera sus audios correspondientes.
-
-Por ejemplo, la envolvente genérica se genera con:
-
-```sh
-$HOME/PAV/bin/synth work/adsr/generica.orc work/adsr/generica.sco work/adsr/generica.wav
-```
 
 ## 2. Instrumento Seno y búsqueda en tabla
 
@@ -106,16 +102,7 @@ Se aplican a una senoide de 440 Hz. El trémolo multiplica la amplitud por una o
 
 ![Comparación visual de trémolo y vibrato](work/figures/efectos.svg)
 
-Los ficheros de `work/effects/` separan partitura, instrumento y efecto. Para oírlos:
-
-En ambas partituras el evento 12 activa el efecto 1 del canal 2; así se compara un efecto por vez sobre la misma nota de referencia.
-
-Órdenes de generación:
-
-```sh
-$HOME/PAV/bin/synth -e work/effects/tremolo.fx work/effects/tremolo.orc work/effects/tremolo.sco work/effects/tremolo.wav
-$HOME/PAV/bin/synth -e work/effects/vibrato.fx work/effects/vibrato.orc work/effects/vibrato.sco work/effects/vibrato.wav
-```
+Los ficheros de `work/effects/` separan partitura, instrumento y efecto. En ambas partituras el evento 12 activa el efecto 1 del canal 2, así se compara un efecto por vez sobre la misma nota de referencia. `make examples` genera ambos WAV.
 
 ## 4. Síntesis FM
 
@@ -129,13 +116,7 @@ Para el vibrato FM se usa una moduladora lenta, en vez de una razón `N2` de aud
 
 Los dos ejemplos toman las relaciones de frecuencia descritas por Chowning para clarinete (`c/m=900/600`, índice clásico aproximado 4 al inicio y 2 al final) y campana (`c/m≈1/1.4`, índice inicial aproximado 10). Para conservar esos índices con nuestra entrada en semitonos se despeja `I=12·log₂(1+β·N2/N1)`: resultan aproximadamente 22.5 a 14.7 semitonos para el clarinete, y 46.9 a 0 para la campana. El índice del clarinete baja durante el ataque; el de la campana decae a lo largo de los 8 s de cada nota. Los scores contienen escalas diatónicas.
 
-Órdenes de generación FM:
-
-```sh
-$HOME/PAV/bin/synth work/doremi/fm_vibrato.orc work/doremi/fm_vibrato.sco work/doremi/vibrato_fm.wav
-$HOME/PAV/bin/synth work/doremi/fm_clarinete.orc work/doremi/fm_clarinete.sco work/doremi/clarinete.wav
-$HOME/PAV/bin/synth work/doremi/fm_campana.orc work/doremi/fm_campana.sco work/doremi/campana.wav
-```
+`make examples` genera los tres WAV FM con sus ficheros `.orc` y `.sco` correspondientes.
 
 Referencia: John M. Chowning, “The Synthesis of Complex Audio Spectra by Means of Frequency Modulation”, *Journal of the Audio Engineering Society*, vol. 21, n.º 7, 1973, especialmente las secciones de tonos de viento y percusión. [Artículo](https://web.eecs.umich.edu/~fessler/course/100/misc/chowning-73-tso.pdf).
 
@@ -145,15 +126,11 @@ Se usa el score MIDI convertido incluido en `samples/ToyStory_A_Friend_in_me.sco
 
 La carpeta `work/music` contiene la configuración de los dos canales. Se conserva el score de entrada en `samples/`. El sintetizador ahora también escribe la cola de release después del último evento, para no cortar las notas finales.
 
-Orden de generación:
-
-```sh
-$HOME/PAV/bin/synth --gain 0.23 work/music/toystory.orc samples/ToyStory_A_Friend_in_me.sco work/music/toystory.wav
-```
+`make examples` genera `work/music/toystory.wav`. La ganancia se guarda como `TOYSTORY_GAIN=0.23` en el Makefile; puede ajustarse al regenerar con `make examples TOYSTORY_GAIN=0.2`.
 
 ## Comprobación final de audio
 
-Después de generar los WAV, escuchar cada ejemplo con volumen moderado. Comprobar que hay salida en ambos canales de Toy Story, que la cola de las últimas notas termina sin corte, y que los efectos y FM se distinguen claramente. Si algún resultado satura, reducir `--gain` (por ejemplo, `--gain 0.25`) y regenerarlo.
+Después de generar los WAV, escuchar cada ejemplo con volumen moderado. Comprobar que hay salida en ambos canales de Toy Story, que la cola de las últimas notas termina sin corte, y que los efectos y FM se distinguen claramente. Si Toy Story satura, reducir la ganancia con `make examples TOYSTORY_GAIN=0.2` y regenerarlo.
 
 ## Capturas de WaveSurfer pendientes
 

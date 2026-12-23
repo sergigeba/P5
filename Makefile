@@ -1,5 +1,6 @@
 # PREFIX overrides the 'prefix' option of Meson's function project() on 'ninja install'.
 PREFIX = ${HOME}/PAV
+TOYSTORY_GAIN = 0.23
 
 BUILD_RELEASE = build/release
 BUILD_DEBUG   = build/debug
@@ -58,7 +59,7 @@ examples: release
 	${PREFIX}/bin/synth work/doremi/fm_clarinete.orc work/doremi/fm_clarinete.sco work/doremi/clarinete.wav
 	${PREFIX}/bin/synth work/doremi/fm_campana.orc work/doremi/fm_campana.sco work/doremi/campana.wav
 	${PREFIX}/bin/synth work/doremi/fm_vibrato.orc work/doremi/fm_vibrato.sco work/doremi/vibrato_fm.wav
-	${PREFIX}/bin/synth --gain 0.23 work/music/toystory.orc samples/ToyStory_A_Friend_in_me.sco work/music/toystory.wav
+	${PREFIX}/bin/synth --gain ${TOYSTORY_GAIN} work/music/toystory.orc samples/ToyStory_A_Friend_in_me.sco work/music/toystory.wav
 
 $(PREFIX):
 	mkdir -p ${PREFIX}/bin

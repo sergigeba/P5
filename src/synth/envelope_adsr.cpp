@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 #include "envelope_adsr.h"
 #include "keyvalue.h"
 
@@ -9,7 +10,7 @@ namespace upc {
                              float D, float S,
                              float R, float fslope) : 
     rate(samplingRate)  {
-    set(A, D, S, R, fslope);
+    set(S, A, D, R, fslope);
   }
 
   EnvelopeADSR::EnvelopeADSR(unsigned int samplingRate, const std::string &strParam) : 
@@ -35,41 +36,36 @@ namespace upc {
 
 
   int EnvelopeADSR::set(float S, float A, float D, float R, float fslope) {
-
-    a_sustain = S;
-    t_attack = A; 
-    t_decay = D;
-    t_release = R;
+    a_sustain = std::max(0.0F, std::min(1.0F, S));
+    t_attack = std::max(0.0F, A);
+    t_decay = std::max(0.0F, D);
+    t_release = std::max(0.0F, R);
     factor_slope = fslope;
 
     bAttack = bRelease = false;
     
-    unsigned int n_attack  = (int) (0.5 + t_attack * rate);
-    unsigned int n_decay   = (int) (0.5 + t_decay * rate);
+    unsigned int n_attack  = std::max(2U, (unsigned int) (0.5 + t_attack * rate));
+    unsigned int n_decay   = std::max(2U, (unsigned int) (0.5 + t_decay * rate));
 
     n_pressed = n_attack + n_decay;
     n_released = (int) (0.5 + t_release * rate);
 
-    if (n_pressed > 0)
-      attack.resize(n_pressed);
+    attack.resize(n_pressed);
 
     unsigned int n;
-    float value = 0, step = 1.0/(n_attack-1);
-    for (n=0; n < n_attack; ++n) {
-      attack[n] = value;
-      value += step;
-    }
-    step = (1.0-a_sustain)/(n_decay-1);
-    for (; n < n_pressed; ++n) {
-      attack[n] = value;
-      value -= step;
-    }
+    for (n = 0; n < n_attack; ++n)
+      attack[n] = static_cast<float>(n) / (n_attack - 1);
+    for (n = 0; n < n_decay; ++n)
+      attack[n_attack + n] = 1.0F - (1.0F - a_sustain) *
+          static_cast<float>(n + 1) / n_decay;
+    float value;
+    n_released = std::max(2U, n_released);
     release.resize(n_released);
     value = 1.0F;
-    step = 1.0/(n_released-1);
+    const float release_step = 1.0F / (n_released - 1);
     for (n=0; n < n_released; ++n) {
       release[n] = value;
-      value -= step;
+      value -= release_step;
     }
     return 0;
   }

@@ -162,6 +162,7 @@ namespace upc {
     if (!anyActive)
       return xt;
 
+    anyActive = false;
     iterator i;
     int num_inst = 0;
     for (i = instruments.begin(); i != instruments.end(); ++i) {
@@ -177,7 +178,7 @@ namespace upc {
 	    for (unsigned n = 0; n < xr.size(); ++n)
 	      xt[n] += xr[n];
 	    num_inst++;
-	    if (i->second->is_active())
+      if (i->second->is_active())
 	      anyActive = true;
       }
     }

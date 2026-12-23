@@ -48,7 +48,7 @@ int main(int argc, const char **argv) {
       effect_file = args["--effect-file"].asString();
   }
 
-  const char *output_wav = args["<output-wav>"].asString().c_str();
+  const std::string output_wav = args["<output-wav>"].asString();
 
   int verbose = (args["--verbose"].asBool() ? PRINT_SCORE : 0);
 
@@ -85,7 +85,7 @@ int main(int argc, const char **argv) {
   fileInfo.channels = 1;
   fileInfo.samplerate = SamplingRate;
   fileInfo.format = SF_FORMAT_WAV| SF_FORMAT_PCM_16;    
-  SNDFILE* soundFile = sf_open(output_wav, SFM_WRITE, &fileInfo);
+  SNDFILE* soundFile = sf_open(output_wav.c_str(), SFM_WRITE, &fileInfo);
   if(soundFile == 0){
     cerr << "Error opening file " << output_wav << endl;
     return -4;
@@ -131,6 +131,19 @@ int main(int argc, const char **argv) {
     }
 
     orchest.command(score[i].getChannel(), score[i].getEvent(), score[i].getParam1(), score[i].getParam2());
+  }
+
+  // Render the release tails after the final score event so the last notes are
+  // not cut off. A limit prevents a malformed score with a stuck note hanging.
+  unsigned int tail_blocks = 0;
+  const unsigned int max_tail_blocks = 30 * SamplingRate / BSIZE;
+  while (orchest.is_active() && tail_blocks++ < max_tail_blocks) {
+    const vector<float> &xt = orchest.synthesize();
+    if (BSIZE != sf_writef_float(soundFile, xt.data(), BSIZE)) {
+      cerr << "Error writing release tail to " << output_wav << endl;
+      sf_close(soundFile);
+      return -2;
+    }
   }
 
   sf_close(soundFile);

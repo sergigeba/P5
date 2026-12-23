@@ -1,0 +1,1 @@
+2 Seno N=256; ADSR_A=0.01; ADSR_D=0.02; ADSR_S=1; ADSR_R=0.05;
